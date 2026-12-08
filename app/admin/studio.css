@@ -151,6 +151,8 @@
 }
 .admin-login h1 { font-size: clamp(36px, 7vw, 55px); }
 .admin-login a { color: var(--sage-l); font-size: 14px; }
+.admin-login .form-message p { margin: 0; }
+.admin-login .form-message ul { margin: 8px 0; padding-left: 18px; overflow-wrap: anywhere; }
 @media (max-width: 800px) {
   .admin-header { grid-template-columns: 1fr auto; gap: 14px; }
   .admin-nav { grid-column: 1 / -1; grid-row: 2; }
