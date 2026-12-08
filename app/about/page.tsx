@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { publicProjects } from "@/lib/studio-store";
 import { MotionProvider } from "@/lib/motion";
 import { Cursor, Grain, ScrollProgress } from "@/components/Overlays";
 import Header from "@/components/Header";
@@ -11,7 +12,10 @@ export const metadata: Metadata = {
     "Kalastra Studio is an architectural and interior visualisation studio in Vadodara, Gujarat, creating photoreal renders and walkthroughs for architects, designers and developers.",
 };
 
-export default function AboutPage() {
+export const dynamic = "force-dynamic";
+
+export default async function AboutPage() {
+  const projects = await publicProjects();
   return (
     <MotionProvider>
       <div className="site">
@@ -20,7 +24,7 @@ export default function AboutPage() {
         <ScrollProgress />
         <Header />
         <main>
-          <About />
+          <About projectCount={projects.length} />
           <Contact />
         </main>
       </div>

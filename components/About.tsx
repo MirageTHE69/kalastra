@@ -1,4 +1,4 @@
-import { FOUNDER, PROJECTS, SERVICES } from "@/lib/content";
+import { FOUNDER, SERVICES } from "@/lib/content";
 import { delay } from "@/lib/utils";
 
 const PRINCIPLES = [
@@ -16,7 +16,7 @@ const PRINCIPLES = [
   },
 ];
 
-export default function About() {
+export default function About({ projectCount }: { projectCount: number }) {
   return (
     <article className="about">
       {/* ---------- intro ---------- */}
@@ -67,7 +67,7 @@ export default function About() {
             communication.
           </p>
           <div data-rv="" style={delay(0.2)} className="about-stats">
-            <div><span className="about-stat">{PROJECTS.length}</span><span className="about-stat-label">FEATURED PROJECTS</span></div>
+            <div><span className="about-stat">{projectCount}</span><span className="about-stat-label">PORTFOLIO PROJECTS</span></div>
             <div><span className="about-stat">{SERVICES.length}</span><span className="about-stat-label">CORE SERVICES</span></div>
             <div><span className="about-stat">5–7</span><span className="about-stat-label">DAYS PER STILL SET</span></div>
           </div>
@@ -80,7 +80,7 @@ export default function About() {
           <h2 className="h2">
             <span className="mask"><span data-rv="up">How we work</span></span>
           </h2>
-          <a href="/#work" data-rv="" className="btn-ghost">See our work</a>
+          <a href="/works" data-rv="" className="btn-ghost">See our work</a>
         </div>
         <div className="principles-grid">
           {PRINCIPLES.map((p, i) => (

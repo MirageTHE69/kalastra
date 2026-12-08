@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import ProjectImage from "@/components/ProjectImage";
 import { SERVICES } from "@/lib/content";
 
 export default function Services() {
@@ -21,15 +22,13 @@ export default function Services() {
             key={s.title}
             className={`acc-item${active === i ? " is-active" : ""}`}
             onMouseEnter={() => setActive(i)}
-            onClick={() => setActive(i)}
           >
-            <div className="acc-img" style={{ backgroundImage: `url(${s.img})` }} />
-            <div className="acc-shade" />
-            <div className="acc-num">0{i + 1}</div>
+            <ProjectImage source={s.image} className="acc-img" alt="" sizes="(max-width: 959px) 100vw, 65vw" />
+            <div className="acc-shade" aria-hidden="true" />
+            <div className="acc-num" aria-hidden="true">0{i + 1}</div>
             <div className="acc-body">
-              <h3 className="acc-title">{s.title}</h3>
-              {/* collapses to zero height when inactive so the title never gets pushed out of a closed card */}
-              <div className="acc-desc-wrap">
+              <h3 id={`service-title-${i}`} className="acc-title">{s.title}</h3>
+              <div id={`service-description-${i}`} className="acc-desc-wrap" aria-hidden={active !== i}>
                 <div className="acc-desc">
                   {s.desc.map((para) => (
                     <p key={para}>{para}</p>
@@ -37,6 +36,14 @@ export default function Services() {
                 </div>
               </div>
             </div>
+            <button
+              type="button"
+              className="acc-trigger"
+              aria-labelledby={`service-title-${i}`}
+              aria-controls={`service-description-${i}`}
+              aria-expanded={active === i}
+              onClick={() => setActive(i)}
+            />
           </div>
         ))}
       </div>

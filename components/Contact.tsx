@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import EnquiryForm from "@/components/EnquiryForm";
 import { PHONE, WHATSAPP_URL } from "@/lib/content";
 import { delay, useFrame } from "@/lib/motion";
 
@@ -54,6 +55,8 @@ export default function Contact() {
         </div>
       </div>
 
+      <EnquiryForm />
+
       <footer className="footer">
         <div className="footer-cols">
           <div className="footer-col">
@@ -66,7 +69,7 @@ export default function Contact() {
           </div>
           <div className="footer-col">
             <span className="footer-label">NAVIGATE</span>
-            <a href="/#work">Work</a>
+            <a href="/works">Works</a>
             <a href="/#services">Services</a>
             <a href="/#process">Process</a>
             <a href="/#studio">Studio</a>

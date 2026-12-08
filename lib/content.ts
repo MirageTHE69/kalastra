@@ -1,8 +1,11 @@
+import { FOLDER_PROJECTS } from "./folder-projects";
+import { IMAGEKIT_ROOT } from "./project-media";
+
 const u = (id: string, w = 1600) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
 
 export const NAV = [
-  { label: "Work", href: "/#work" },
+  { label: "Works", href: "/works" },
   { label: "Services", href: "/#services" },
   { label: "Process", href: "/#process" },
   { label: "Studio", href: "/#studio" },
@@ -36,7 +39,7 @@ export const SERVICES = [
       "We model every element of a building’s exterior, from cladding, glazing and landscaping to streetscapes and natural sunlight, so architects, developers and real estate marketers can present compelling visions to clients, stakeholders and buyers.",
       "We also provide eye-level street views, aerial bird’s-eye angles and masterplan visualisations for residential and commercial projects.",
     ],
-    img: u("photo-1564013799919-ab600027ffc6"),
+    image: { src: "/projects/vasava-residence/daylight.webp", width: 1579, height: 996 },
   },
   {
     title: "Interior Renders",
@@ -44,12 +47,12 @@ export const SERVICES = [
       "Interior renders capture true-to-life textures, lighting and spatial flow, helping architects and interior designers communicate their vision and designs clearly to clients.",
       "Give clients the opportunity to connect emotionally with a space, test finishes and validate layouts.",
     ],
-    img: u("photo-1618221195710-dd6b41faaea6"),
+    image: { src: "/projects/zundal/living-room.webp", width: 1535, height: 1024 },
   },
   {
     title: "3D Walkthroughs",
     desc: ["Cinematic animated tours with considered camera moves, sound design and colour grading."],
-    img: u("photo-1600566753086-00f18fb6b3ea"),
+    image: { src: "/projects/pritesh-patels-home/living-room.webp", width: 2000, height: 1334 },
   },
 ];
 
@@ -57,11 +60,19 @@ export const SERVICES = [
    Projects — images are served from ImageKit, resized on the fly.
    To add a project: copy one entry, give it a unique slug, and list its images.
    -------------------------------------------------------------------------- */
-const IK_ROOT = "https://ik.imagekit.io/dpb6ubieb";
+const IK_ROOT = IMAGEKIT_ROOT;
 const IK = `${IK_ROOT}/apartment%201%20`;
 
 /** Resize an ImageKit image to the given width (keeps aspect ratio, auto format). */
-export const ikImg = (src: string, w: number) => `${src}?tr=w-${w},q-80,f-auto`;
+export const ikImg = (src: string, w: number) => `${src}${src.includes("?") ? "&" : "?"}tr=w-${w},q-80,f-auto`;
+
+export type ProjectImageSource = string | { src: string; width: number; height: number };
+
+export type ProjectPhoto = {
+  src: ProjectImageSource;
+  caption: string;
+  room?: string;
+};
 
 export type Project = {
   slug: string;
@@ -75,15 +86,15 @@ export type Project = {
   ar: "4/5" | "16/11" | "3/4";
   /** vertical offset of the card in the homepage gallery (px) */
   mt: number;
-  cover: string;
+  cover: ProjectImageSource;
   lede: string;
   intro: string;
   body: string[];
   facts: { label: string; value: string }[];
-  gallery: { src: string; caption: string }[];
+  gallery: ProjectPhoto[];
 };
 
-export const PROJECTS: Project[] = [
+const ARCHIVED_PROJECTS: Project[] = [
   {
     slug: "apartment-01",
     name: "Apartment 01",
@@ -198,33 +209,6 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    slug: "vasava-residence",
-    name: "Vasava Residence",
-    tag: "EXTERIOR · RESIDENCE",
-    meta: "DAY & DUSK",
-    category: "Exterior visualisation",
-    ar: "4/5",
-    mt: 0,
-    cover: `${IK}/apartment%202/opal-residency/MR.PRAFUL%20VASAVA/01.jpg`,
-    lede: "A modern home with a terracotta frame and a rooftop garden, shown by day and at dusk.",
-    intro:
-      "Designed for Mr. Praful Vasava, this home is a bold terracotta frame wrapped around a pale stone core, with planted balconies and a roof garden that softens it against the surrounding trees.",
-    body: [
-      "We rendered the same camera twice. The daytime view shows the true colour of the façade materials and the landscape around the house. The dusk view shows warm interiors, uplit planting and a wet driveway reflecting the light, the image that sells how the house feels to come home to.",
-      "Presenting both side by side lets the client and their architect review materials and lighting from a single, consistent viewpoint.",
-    ],
-    facts: [
-      { label: "Type", value: "Private residence" },
-      { label: "Scope", value: "Exterior visualisation" },
-      { label: "Views", value: "Front elevation, day & dusk" },
-      { label: "Deliverables", value: "2 high-resolution stills" },
-    ],
-    gallery: [
-      { src: `${IK}/apartment%202/opal-residency/MR.PRAFUL%20VASAVA/01.jpg`, caption: "Front elevation at dusk" },
-      { src: `${IK}/apartment%202/opal-residency/MR.PRAFUL%20VASAVA/02.jpg`, caption: "Front elevation by day" },
-    ],
-  },
-  {
     slug: "d-studio-office",
     name: "D Studio Office",
     tag: "INTERIOR · WORKSPACE",
@@ -255,7 +239,8 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-export const getProject =(slug: string) => PROJECTS.find((p) => p.slug === slug);
+export const FEATURED_PROJECTS = FOLDER_PROJECTS;
+export const PROJECTS = [...FEATURED_PROJECTS, ...ARCHIVED_PROJECTS];
 
 export const CLAY_IMG = u("photo-1600566753190-17f0baa2a6c3", 2200);
 

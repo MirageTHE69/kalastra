@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MotionProvider } from "@/lib/motion";
-import { PROJECTS, getProject, ikImg } from "@/lib/content";
+import { ikImg } from "@/lib/content";
+import { publicProjects } from "@/lib/studio-store";
+import { cache } from "react";
 import { Cursor, Grain, ScrollProgress } from "@/components/Overlays";
 import Header from "@/components/Header";
 import ProjectView from "@/components/ProjectView";
@@ -9,29 +11,33 @@ import Contact from "@/components/Contact";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return PROJECTS.map((p) => ({ slug: p.slug }));
-}
+export const dynamic = "force-dynamic";
+
+const loadProjects = cache(() => publicProjects());
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const project = getProject((await params).slug);
+  const { slug } = await params;
+  const project = (await loadProjects()).find((entry) => entry.slug === slug);
   if (!project) return {};
   return {
     title: `${project.name} — Kalastra Studio`,
     description: project.lede,
-    openGraph: { images: [ikImg(project.cover, 1200)] },
+    openGraph: typeof project.cover === "string"
+      ? { images: [ikImg(project.cover, 1200)] }
+      : undefined,
   };
 }
 
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
-  const project = getProject(slug);
-  if (!project) notFound();
-  const i = PROJECTS.indexOf(project);
-  const next = PROJECTS[(i + 1) % PROJECTS.length];
+  const projects = await loadProjects();
+  const i = projects.findIndex((entry) => entry.slug === slug);
+  if (i < 0) notFound();
+  const project = projects[i];
+  const next = projects.length > 1 ? projects[(i + 1) % projects.length] : null;
 
   return (
-    <MotionProvider>
+    <MotionProvider key={project.slug}>
       <div className="site">
         <Grain />
         <Cursor />

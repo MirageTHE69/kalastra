@@ -5,12 +5,16 @@ import Hero from "@/components/Hero";
 import Statement from "@/components/Statement";
 import Services from "@/components/Services";
 import Work from "@/components/Work";
+import { publicProjects } from "@/lib/studio-store";
 import ClayToFinal from "@/components/ClayToFinal";
 import Process from "@/components/Process";
 import Testimonial from "@/components/Testimonial";
 import Contact from "@/components/Contact";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const featured = await publicProjects(true);
   return (
     <MotionProvider>
       <div className="site">
@@ -23,7 +27,7 @@ export default function Home() {
           <Hero />
           <Statement />
           <Services />
-          <Work />
+          {featured.length > 0 && <Work projects={featured} />}
           <ClayToFinal />
           <Process />
           <Testimonial />
