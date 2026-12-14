@@ -167,3 +167,13 @@
   .studio-fields--remove button { justify-self: start; min-height: 0; }
   .admin-photo-top { grid-template-columns: minmax(0, 100px) 1fr; }
 }
+.admin-project-services {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid rgba(157, 174, 169, 0.28);
+  border-radius: 4px;
+}
+.admin-project-services legend { padding-inline: 4px; }

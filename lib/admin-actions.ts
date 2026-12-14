@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { adminConfigured, endAdminSession, requireAdmin, startAdminSession } from "@/lib/admin-auth";
 import { PROJECTS, type ProjectImageSource, type ProjectPhoto } from "@/lib/content";
 import { isImageKitUrl } from "@/lib/project-media";
+import { SERVICES } from "@/lib/services";
 import { StudioInputError, updateStudio } from "@/lib/studio-store";
 import { LEAD_STATUSES, type FormResult, type LeadStatus } from "@/lib/studio-types";
 
@@ -65,6 +66,7 @@ function refreshPortfolio() {
   revalidatePath("/");
   revalidatePath("/about");
   revalidatePath("/works");
+  revalidatePath("/services/[slug]", "page");
   revalidatePath("/work/[slug]", "page");
   revalidatePath("/admin/works");
 }
@@ -81,6 +83,9 @@ export async function saveProject(slug: string | null, revision: number, _previo
     const name = field(form.get("name"), "the project title", 95, true);
     const category = field(form.get("category"), "the visualisation type", 85, true);
     const tag = field(form.get("tag"), "the card label", 55, true);
+    const selectedServices = new Set(form.getAll("services"));
+    const services = SERVICES.map(({ slug }) => slug).filter((slug) => selectedServices.has(slug));
+    if (selectedServices.size !== services.length) throw new StudioInputError("Choose services from the list.");
     const lede = field(form.get("lede"), "the short description", 300, true);
     const intro = field(form.get("intro"), "the project overview", 1700, true);
     const body = field(form.get("body"), "Project story", 6500).split(/\r?\n\s*\r?\n/).filter(Boolean);
@@ -116,6 +121,7 @@ export async function saveProject(slug: string | null, revision: number, _previo
       const entry = {
         project: {
           slug: requestedSlug, name, category, tag, lede, intro, body, facts, gallery,
+          services: form.has("assignServices") ? services : existing?.project.services,
           cover: gallery[coverIndex].src,
           meta: `${gallery.length} ${gallery.length === 1 ? "VIEW" : "VIEWS"}`,
           ar: existing?.project.ar ?? "16/11" as const,

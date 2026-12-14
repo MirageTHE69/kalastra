@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { deleteProject, saveProject } from "@/lib/admin-actions";
 import { canPreviewProjectImage, IMAGE_UPLOAD_LIMIT } from "@/lib/project-media";
+import { SERVICES, projectServices } from "@/lib/services";
 import type { ManagedProject } from "@/lib/studio-types";
 import { FormMessage, useStudioForm } from "./StudioForm";
 
@@ -22,6 +23,7 @@ const slugify = (name: string) => name.toLowerCase().normalize("NFKD")
 
 export default function ProjectEditor({ entry, uploadsEnabled }: { entry?: ManagedProject; uploadsEnabled: boolean }) {
   const project = entry?.project;
+  const assignedServices = project ? projectServices(project) : [];
   const nextId = useRef(100);
   const [slug, setSlug] = useState(project?.slug ?? "");
   const [customSlug, setCustomSlug] = useState(false);
@@ -174,6 +176,17 @@ export default function ProjectEditor({ entry, uploadsEnabled }: { entry?: Manag
           <label className="studio-check"><input type="checkbox" name="published" defaultChecked={entry?.published} /> Published on Works</label>
           <label className="studio-check"><input type="checkbox" name="featured" defaultChecked={entry?.featured} /> Feature on the homepage</label>
           <p>New projects start as drafts. Publish when the detail page is ready.</p>
+          <fieldset className="admin-project-services">
+            <legend>Service pages</legend>
+            <p>Choose every service this project used. It will appear on the selected pages when published.</p>
+            <input type="hidden" name="assignServices" value="1" />
+            {SERVICES.map(({ slug, title }) => (
+              <label className="studio-check" key={slug}>
+                <input type="checkbox" name="services" value={slug} defaultChecked={assignedServices.includes(slug)} />
+                {title}
+              </label>
+            ))}
+          </fieldset>
           <FormMessage result={result} />
           <button className="btn-pill" disabled={pending || busy}>{pending ? "Saving…" : "Save project"}</button>
         </section>

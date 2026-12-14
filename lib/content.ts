@@ -1,12 +1,13 @@
 import { FOLDER_PROJECTS } from "./folder-projects";
 import { IMAGEKIT_ROOT } from "./project-media";
+import type { ServiceSlug } from "./services";
 
 const u = (id: string, w = 1600) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
 
 export const NAV = [
   { label: "Works", href: "/works" },
-  { label: "Services", href: "/#services" },
+  { label: "Services", href: "/services" },
   { label: "Process", href: "/#process" },
   { label: "Studio", href: "/#studio" },
   { label: "About", href: "/about" },
@@ -30,31 +31,6 @@ export const HERO_VIDEO = {
 export const STATEMENT =
   "Experience every room in lifelike detail before a single brick is laid. We turn drawings into places where people can see their space with every detailed material, colour palette and design.";
 export const STATEMENT_ACCENTS = new Set(["lifelike", "brick", "material,"]);
-
-/** desc is a list of paragraphs */
-export const SERVICES = [
-  {
-    title: "Exterior Renders",
-    desc: [
-      "We model every element of a building’s exterior, from cladding, glazing and landscaping to streetscapes and natural sunlight, so architects, developers and real estate marketers can present compelling visions to clients, stakeholders and buyers.",
-      "We also provide eye-level street views, aerial bird’s-eye angles and masterplan visualisations for residential and commercial projects.",
-    ],
-    image: { src: "/projects/vasava-residence/daylight.webp", width: 1579, height: 996 },
-  },
-  {
-    title: "Interior Renders",
-    desc: [
-      "Interior renders capture true-to-life textures, lighting and spatial flow, helping architects and interior designers communicate their vision and designs clearly to clients.",
-      "Give clients the opportunity to connect emotionally with a space, test finishes and validate layouts.",
-    ],
-    image: { src: "/projects/zundal/living-room.webp", width: 1535, height: 1024 },
-  },
-  {
-    title: "3D Walkthroughs",
-    desc: ["Cinematic animated tours with considered camera moves, sound design and colour grading."],
-    image: { src: "/projects/pritesh-patels-home/living-room.webp", width: 2000, height: 1334 },
-  },
-];
 
 /* --------------------------------------------------------------------------
    Projects — images are served from ImageKit, resized on the fly.
@@ -82,6 +58,7 @@ export type Project = {
   /** right-hand meta on the card */
   meta: string;
   category: string;
+  services?: ServiceSlug[];
   /** card aspect ratio on the homepage gallery */
   ar: "4/5" | "16/11" | "3/4";
   /** vertical offset of the card in the homepage gallery (px) */

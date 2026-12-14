@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import ProjectImage from "@/components/ProjectImage";
-import { SERVICES } from "@/lib/content";
+import { SERVICES, serviceHref } from "@/lib/services";
 
 export default function Services() {
   const [active, setActive] = useState(0);
@@ -13,13 +14,13 @@ export default function Services() {
         <h2 className="h2">
           <span className="mask mask--tight"><span data-rv="up">What we render</span></span>
         </h2>
-        <div data-rv="" className="eyebrow muted">02 — SERVICES</div>
+        <Link href="/services" className="service-link" data-rv="">All services <span aria-hidden="true">↗</span></Link>
       </div>
 
       <div data-rv="clip" className="acc">
         {SERVICES.map((s, i) => (
           <div
-            key={s.title}
+            key={s.slug}
             className={`acc-item${active === i ? " is-active" : ""}`}
             onMouseEnter={() => setActive(i)}
           >
@@ -30,9 +31,12 @@ export default function Services() {
               <h3 id={`service-title-${i}`} className="acc-title">{s.title}</h3>
               <div id={`service-description-${i}`} className="acc-desc-wrap" aria-hidden={active !== i}>
                 <div className="acc-desc">
-                  {s.desc.map((para) => (
-                    <p key={para}>{para}</p>
-                  ))}
+                  <p>{s.summary}</p>
+                  {active === i && (
+                    <Link href={serviceHref(s.slug)} className="service-link acc-details" aria-label={`Explore ${s.title}`}>
+                      Explore service <span aria-hidden="true">↗</span>
+                    </Link>
+                  )}
                 </div>
               </div>
             </div>

@@ -70,7 +70,7 @@ export default function Contact() {
           <div className="footer-col">
             <span className="footer-label">NAVIGATE</span>
             <a href="/works">Works</a>
-            <a href="/#services">Services</a>
+            <a href="/services">Services</a>
             <a href="/#process">Process</a>
             <a href="/#studio">Studio</a>
             <a href="/about">About</a>

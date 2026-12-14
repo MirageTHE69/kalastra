@@ -1,4 +1,5 @@
-import { FOUNDER, SERVICES } from "@/lib/content";
+import { FOUNDER } from "@/lib/content";
+import { SERVICES } from "@/lib/services";
 import { delay } from "@/lib/utils";
 
 const PRINCIPLES = [
