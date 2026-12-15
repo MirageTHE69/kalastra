@@ -32,21 +32,18 @@ export default function Services() {
               <div id={`service-description-${i}`} className="acc-desc-wrap" aria-hidden={active !== i}>
                 <div className="acc-desc">
                   <p>{s.summary}</p>
-                  {active === i && (
-                    <Link href={serviceHref(s.slug)} className="service-link acc-details" aria-label={`Explore ${s.title}`}>
-                      Explore service <span aria-hidden="true">↗</span>
-                    </Link>
-                  )}
+                  <span className="service-link acc-details" aria-hidden="true">
+                    Explore service <span>↗</span>
+                  </span>
                 </div>
               </div>
             </div>
-            <button
-              type="button"
+            <Link
+              href={serviceHref(s.slug)}
               className="acc-trigger"
-              aria-labelledby={`service-title-${i}`}
-              aria-controls={`service-description-${i}`}
-              aria-expanded={active === i}
-              onClick={() => setActive(i)}
+              data-cursor="view"
+              aria-label={`${s.title}: explore service`}
+              onFocus={() => setActive(i)}
             />
           </div>
         ))}

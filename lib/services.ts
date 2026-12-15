@@ -17,8 +17,8 @@ export const SERVICES = [
     title: "Exterior Renders",
     summary: "Photoreal views that show how a building sits on its site, from street-level perspectives to aerial views.",
     overview: "See how the façade, planting and surrounding streets work together before construction. We build from your drawings and material references, then frame the views around what your audience needs to see, from the approach to a private home to the scale of a larger development.",
-    image: { src: "/projects/vasava-residence/daylight.webp", width: 1579, height: 996 },
-    imageAlt: "Praful Vasava Residence with terracotta cladding and planted balconies in daylight",
+    image: { kind: "image", id: "Scene_13", width: 2560, height: 1706 },
+    imageAlt: "Opal Residence at dusk, with brick, timber and planted terraces behind the boundary wall",
     deliverables: [
       { title: "Street-level perspectives", description: "Eye-level views of the façade, entrance and approach, with materials and site context in frame." },
       { title: "Aerial and masterplan views", description: "Higher viewpoints that explain the layout, landscaping and relationship between buildings." },
@@ -35,8 +35,8 @@ export const SERVICES = [
     title: "Interior Renders",
     summary: "Lifelike images that make layouts, finishes and lighting easy to review before a room is built.",
     overview: "From homes to workplaces, we show how a room feels at eye level and how it connects to the spaces around it. The renders bring together the specified joinery, fabrics, furnishings and lighting so you can explain a design and make decisions with your client.",
-    image: { src: "/projects/zundal/living-room.webp", width: 1535, height: 1024 },
-    imageAlt: "Zundal living room with layered lighting and warm timber finishes",
+    image: { kind: "image", id: "LIVING_ROOM_1", width: 2560, height: 1707 },
+    imageAlt: "Mr Paresh Patel Residency living room, looking through to the kitchen",
     deliverables: [
       { title: "Room and layout views", description: "Wide views that show furniture placement, circulation and connections between spaces." },
       { title: "Material and joinery details", description: "Closer views of cabinetry, texture and fixtures where those details matter to the design." },
@@ -53,8 +53,8 @@ export const SERVICES = [
     title: "3D Walkthroughs",
     summary: "Animated tours that show the route through a space, from the first approach to the rooms inside.",
     overview: "A walkthrough shows how spaces unfold over time. We plan the route around the moments you want viewers to notice, then use camera movement, lighting and editing to make the layout legible in a presentation or launch film.",
-    image: { src: "/projects/pritesh-patels-home/living-room.webp", width: 2000, height: 1334 },
-    imageAlt: "Interior rendering of a living room opening onto a dining area and kitchen",
+    image: { kind: "video", id: "01_1", width: 1920, height: 1080 },
+    imageAlt: "Walkthrough of the Patel Residency living room",
     deliverables: [
       { title: "Shot plan and camera route", description: "A sequence of viewpoints covering entrances, transitions and the details that tell the story." },
       { title: "Animated preview", description: "A preview for reviewing camera movement, shot order and pacing before final rendering." },

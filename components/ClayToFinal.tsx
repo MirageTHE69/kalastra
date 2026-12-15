@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { CLAY_IMG } from "@/lib/content";
+import { stillUrl } from "@/lib/media";
+
+const CLAY_SRC = stillUrl(CLAY_IMG, 2000);
 
 export default function ClayToFinal() {
   const [pos, setPos] = useState(52);
@@ -57,10 +60,10 @@ export default function ClayToFinal() {
         onPointerUp={() => { dragging.current = false; }}
         onPointerCancel={() => { dragging.current = false; }}
       >
-        <div className="ba-img" style={{ backgroundImage: `url(${CLAY_IMG})` }} />
+        <div className="ba-img" style={{ backgroundImage: `url(${CLAY_SRC})` }} />
         <div
           className="ba-img ba-img--clay"
-          style={{ backgroundImage: `url(${CLAY_IMG})`, clipPath: `inset(0 ${100 - pos}% 0 0)` }}
+          style={{ backgroundImage: `url(${CLAY_SRC})`, clipPath: `inset(0 ${100 - pos}% 0 0)` }}
         />
         <div className="ba-tag ba-tag--clay">CLAY</div>
         <div className="ba-tag ba-tag--final">FINAL</div>

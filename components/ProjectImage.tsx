@@ -1,34 +1,27 @@
-import Image from "next/image";
-import { ikImg, type ProjectImageSource } from "@/lib/content";
+import { STILL_WIDTHS, stillUrl, type MediaAsset } from "@/lib/media";
 
 type Props = {
-  source: ProjectImageSource;
+  source: MediaAsset;
   alt: string;
   sizes: string;
   className?: string;
   priority?: boolean;
 };
 
+/** A responsive Cloudinary image (or a still frame when the asset is a video). */
 export default function ProjectImage({ source, alt, sizes, className, priority = false }: Props) {
-  if (typeof source !== "string") {
-    return (
-      <Image
-        {...source}
-        alt={alt}
-        sizes={sizes}
-        className={className}
-        priority={priority}
-      />
-    );
-  }
+  const widths = STILL_WIDTHS.filter((width) => width < source.width).concat(Math.min(source.width, 2400));
+  const unique = [...new Set(widths)];
 
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       className={className}
-      src={ikImg(source, 1400)}
-      srcSet={[640, 960, 1400, 2000, 2400].map((width) => `${ikImg(source, width)} ${width}w`).join(", ")}
+      src={stillUrl(source, Math.min(source.width, 1600))}
+      srcSet={unique.map((width) => `${stillUrl(source, width)} ${width}w`).join(", ")}
       sizes={sizes}
+      width={source.width}
+      height={source.height}
       alt={alt}
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : undefined}

@@ -3,19 +3,21 @@
 import Link from "next/link";
 import { useRef } from "react";
 import ProjectImage from "@/components/ProjectImage";
+import ProjectVideo from "@/components/ProjectVideo";
 import type { Project, ProjectPhoto } from "@/lib/content";
 import { delay, useFrame } from "@/lib/motion";
 
 export default function ProjectView({ project, next }: { project: Project; next: Project | null }) {
   const media = useRef<HTMLDivElement>(null);
   const gallery = new Map<string, ProjectPhoto[]>();
-  const imageUrl = (src: ProjectPhoto["src"]) => typeof src === "string" ? src : src.src;
-  const coverCaption = project.gallery.find((photo) => imageUrl(photo.src) === imageUrl(project.cover))?.caption ?? project.name;
+  const films = project.gallery.filter(({ src }) => src.kind === "video");
+  const photos = project.gallery.filter(({ src }) => src.kind === "image");
+  const coverCaption = photos.find(({ src }) => src.id === project.cover.id)?.caption ?? project.name;
 
-  for (const photo of project.gallery) {
+  for (const photo of photos) {
     const room = photo.room ?? "";
-    const photos = gallery.get(room);
-    if (photos) photos.push(photo);
+    const group = gallery.get(room);
+    if (group) group.push(photo);
     else gallery.set(room, [photo]);
   }
 
@@ -74,26 +76,43 @@ export default function ProjectView({ project, next }: { project: Project; next:
         </div>
       </section>
 
-      <section id="gallery" className="pd-gallery" aria-labelledby="pd-gallery-title">
+      {films.length > 0 && <section id="walkthrough" className="pd-gallery pd-films" aria-labelledby="pd-films-title">
+        <div className="pd-gallery-head" data-rv="">
+          <h2 id="pd-films-title" className="h2">3D <em className="accent">walkthrough</em></h2>
+          <span className="eyebrow sage">{films.length} {films.length === 1 ? "FILM" : "FILMS"}</span>
+        </div>
+        <div className="pd-gallery-grid">
+          {films.map((film, index) => (
+            <figure key={`${film.src.id}-${index}`}
+              className={`pd-fig pd-film${film.src.height > film.src.width ? " pd-film--portrait" : ""}${films.length === 1 ? " pd-fig--full" : ""}`}>
+              <div className="pd-photo" data-rv="clip">
+                <ProjectVideo source={film.src} label={film.caption} />
+              </div>
+              <figcaption>{film.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>}
+
+      {photos.length > 0 && <section id="gallery" className="pd-gallery" aria-labelledby="pd-gallery-title">
         <div className="pd-gallery-head" data-rv="">
           <h2 id="pd-gallery-title" className="h2">Project <em className="accent">gallery</em></h2>
-          <span className="eyebrow sage">{project.gallery.length} VIEWS</span>
+          <span className="eyebrow sage">{photos.length} {photos.length === 1 ? "VIEW" : "VIEWS"}</span>
         </div>
-        {Array.from(gallery, ([room, photos]) => (
+        {Array.from(gallery, ([room, group]) => (
           <div className="pd-gallery-group" key={room}>
             {room && <h3 className="pd-gallery-room" data-rv="">{room}</h3>}
             <div className="pd-gallery-grid">
-              {photos.map((photo, index) => {
-                const full = index === 0 && photos.length % 2 === 1;
+              {group.map((photo, index) => {
+                const full = index === 0 && group.length % 2 === 1;
 
                 return (
-                  <figure key={index} className={`pd-fig${full ? " pd-fig--full" : ""}`}>
+                  <figure key={`${photo.src.id}-${index}`} className={`pd-fig${full ? " pd-fig--full" : ""}`}>
                     <div className="pd-photo" data-rv="clip">
                       <ProjectImage
                         source={photo.src}
                         alt={photo.caption}
                         sizes={full ? "100vw" : "(max-width: 759px) 100vw, 50vw"}
-                        className={typeof photo.src === "string" ? "pd-photo-remote" : undefined}
                       />
                     </div>
                     <figcaption>{photo.caption}</figcaption>
@@ -103,7 +122,7 @@ export default function ProjectView({ project, next }: { project: Project; next:
             </div>
           </div>
         ))}
-      </section>
+      </section>}
 
       {next && <section className="pd-next" aria-labelledby="pd-next-title">
         <h2 id="pd-next-title" className="eyebrow muted" data-rv="">NEXT PROJECT</h2>

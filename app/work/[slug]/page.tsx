@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MotionProvider } from "@/lib/motion";
-import { ikImg } from "@/lib/content";
+import { stillUrl } from "@/lib/media";
 import { publicProjects } from "@/lib/studio-store";
 import { cache } from "react";
 import { Cursor, Grain, ScrollProgress } from "@/components/Overlays";
@@ -22,9 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${project.name} — Kalastra Studio`,
     description: project.lede,
-    openGraph: typeof project.cover === "string"
-      ? { images: [ikImg(project.cover, 1200)] }
-      : undefined,
+    openGraph: { images: [stillUrl(project.cover, 1200)] },
   };
 }
 

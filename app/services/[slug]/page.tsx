@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProjectCard from "@/components/ProjectCard";
 import ProjectImage from "@/components/ProjectImage";
+import ProjectVideo from "@/components/ProjectVideo";
 import { SERVICES, projectServices, serviceHref } from "@/lib/services";
 import { publicProjects } from "@/lib/studio-store";
 
@@ -27,6 +28,11 @@ export default async function ServiceDetailPage({ params }: Props) {
   if (!service) notFound();
 
   const projects = (await publicProjects()).filter((project) => projectServices(project).includes(service.slug));
+  const films = service.slug === "3d-walkthroughs"
+    ? projects.flatMap((project) => project.gallery
+      .filter(({ src }) => src.kind === "video")
+      .map((film) => ({ ...film, project })))
+    : [];
 
   return (
     <div className="service-page">
@@ -42,7 +48,9 @@ export default async function ServiceDetailPage({ params }: Props) {
             </div>
           </div>
           <div className="service-hero-media">
-            <ProjectImage priority source={service.image} alt={service.imageAlt} sizes="(max-width: 959px) 100vw, 56vw" />
+            {service.image.kind === "video"
+              ? <ProjectVideo ambient source={service.image} label={service.imageAlt} />
+              : <ProjectImage priority source={service.image} alt={service.imageAlt} sizes="(max-width: 959px) 100vw, 56vw" />}
           </div>
         </section>
 
@@ -60,6 +68,27 @@ export default async function ServiceDetailPage({ params }: Props) {
             ))}
           </ul>
         </section>
+
+        {films.length > 0 && (
+          <section className="service-section" aria-labelledby="service-films-title">
+            <div className="service-section-heading">
+              <h2 id="service-films-title" className="h2">Walkthrough films</h2>
+            </div>
+            <ul className="service-films">
+              {films.map((film, index) => (
+                <li key={`${film.src.id}-${index}`} className={film.src.height > film.src.width ? "service-film--portrait" : undefined}>
+                  <div className="service-film-media">
+                    <ProjectVideo source={film.src} label={`${film.project.name}: ${film.caption}`} />
+                  </div>
+                  <p>
+                    <Link href={`/work/${film.project.slug}#walkthrough`} className="service-link">{film.project.name} <span aria-hidden="true">↗</span></Link>
+                    <span>{film.caption}</span>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section id="service-projects" className="service-section" aria-labelledby="service-projects-title">
           <div className="service-section-heading">

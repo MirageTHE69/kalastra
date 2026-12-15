@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { adminConfigured, endAdminSession, requireAdmin, startAdminSession } from "@/lib/admin-auth";
-import { PROJECTS, type ProjectImageSource, type ProjectPhoto } from "@/lib/content";
-import { isImageKitUrl } from "@/lib/project-media";
+import { mediaSummary, type ProjectPhoto } from "@/lib/content";
+import { isMediaAsset, isMediaFolder } from "@/lib/media";
 import { SERVICES } from "@/lib/services";
 import { StudioInputError, updateStudio } from "@/lib/studio-store";
 import { LEAD_STATUSES, type FormResult, type LeadStatus } from "@/lib/studio-types";
@@ -37,27 +37,26 @@ function field(value: FormDataEntryValue | null | undefined, label: string, max:
   return text;
 }
 
-const localImages = new Map<string, ProjectImageSource>();
-for (const project of PROJECTS) {
-  for (const { src } of project.gallery) {
-    if (typeof src !== "string") localImages.set(src.src, src);
+function getMedia(form: FormData): ProjectPhoto[] {
+  let items: unknown;
+  try {
+    items = JSON.parse(String(form.get("media") ?? "[]"));
+  } catch {
+    throw new StudioInputError("The gallery could not be read. Reload the page and try again.");
   }
-}
+  if (!Array.isArray(items) || !items.length || items.length > 80) {
+    throw new StudioInputError("Add between 1 and 80 images or videos.");
+  }
 
-function getPhotos(form: FormData): ProjectPhoto[] {
-  const urls = form.getAll("photoUrl");
-  const captions = form.getAll("photoCaption");
-  const rooms = form.getAll("photoRoom");
-  if (!urls.length || urls.length > 40) throw new StudioInputError("Add between 1 and 40 gallery images.");
-
-  return urls.map((url, index) => {
-    const value = field(url, `an image for gallery view ${index + 1}`, 1200, true);
-    const src = localImages.get(value) ?? (isImageKitUrl(value) ? value : null);
-    if (!src) throw new StudioInputError(`Gallery view ${index + 1} needs an image from the Kalastra ImageKit account.`);
+  return items.map((item, index) => {
+    const label = `${item?.src?.kind === "video" ? "video" : "image"} ${index + 1}`;
+    if (!isMediaAsset(item?.src)) throw new StudioInputError(`Gallery item ${index + 1} is not a valid Cloudinary image or video.`);
+    const { kind, id, width, height } = item.src;
+    const room = field(item.room, "Gallery group", 90);
     return {
-      src,
-      caption: field(captions[index], `a caption for gallery view ${index + 1}`, 220, true),
-      room: field(rooms[index], "Gallery group", 90) || undefined,
+      src: { kind, id, width, height },
+      caption: field(item.caption, `a caption for ${label}`, 220, true),
+      ...(room ? { room } : {}),
     };
   });
 }
@@ -89,9 +88,13 @@ export async function saveProject(slug: string | null, revision: number, _previo
     const lede = field(form.get("lede"), "the short description", 300, true);
     const intro = field(form.get("intro"), "the project overview", 1700, true);
     const body = field(form.get("body"), "Project story", 6500).split(/\r?\n\s*\r?\n/).filter(Boolean);
-    const gallery = getPhotos(form);
+    const gallery = getMedia(form);
     const coverIndex = Number(form.get("coverIndex") ?? -1);
-    if (!Number.isInteger(coverIndex) || !gallery[coverIndex]) throw new StudioInputError("Choose a cover image.");
+    if (!Number.isInteger(coverIndex) || gallery[coverIndex]?.src.kind !== "image") {
+      throw new StudioInputError("Choose an image as the cover. Videos can’t be used as covers.");
+    }
+    const folder = field(form.get("folder"), "Cloudinary folder", 200);
+    if (folder && !isMediaFolder(folder)) throw new StudioInputError("Use a Cloudinary folder such as CLIENT/PROJECT NAME.");
 
     const labels = form.getAll("factLabel");
     const values = form.getAll("factValue");
@@ -121,9 +124,10 @@ export async function saveProject(slug: string | null, revision: number, _previo
       const entry = {
         project: {
           slug: requestedSlug, name, category, tag, lede, intro, body, facts, gallery,
+          ...(folder ? { folder } : {}),
           services: form.has("assignServices") ? services : existing?.project.services,
           cover: gallery[coverIndex].src,
-          meta: `${gallery.length} ${gallery.length === 1 ? "VIEW" : "VIEWS"}`,
+          meta: mediaSummary(gallery),
           ar: existing?.project.ar ?? "16/11" as const,
           mt: existing?.project.mt ?? 0,
         },
@@ -156,6 +160,17 @@ export async function deleteProject(slug: string, revision: number, _previous: F
 
   refreshPortfolio();
   redirect("/admin/works?result=deleted");
+}
+
+export async function moveProject(slug: string, offset: -1 | 1) {
+  await requireAdmin();
+  await updateStudio((data) => {
+    const index = data.projects.findIndex((entry) => entry.project.slug === slug);
+    const target = index + offset;
+    if (index < 0 || target < 0 || target >= data.projects.length) return;
+    [data.projects[index], data.projects[target]] = [data.projects[target], data.projects[index]];
+  });
+  refreshPortfolio();
 }
 
 export async function saveLead(id: string, revision: number, _previous: FormResult, form: FormData): Promise<FormResult> {

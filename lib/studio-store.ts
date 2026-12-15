@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { FEATURED_PROJECTS, PROJECTS } from "./content";
+import { SEED_FEATURED, SEED_PROJECTS } from "./seed-projects";
 import type { Lead, ManagedProject } from "./studio-types";
 
 type Studio = {
-  version: 1;
+  version: 2;
   projects: ManagedProject[];
   leads: Lead[];
 };
@@ -13,25 +13,27 @@ type Studio = {
 const studioGlobals = globalThis as typeof globalThis & { kalastraWriteQueue?: Promise<void> };
 const storePath = () => path.join(process.env.KALASTRA_DATA_DIR || path.resolve(".data"), "studio.json");
 
-function initialStudio(): Studio {
+function initialStudio(leads: Lead[] = []): Studio {
   return {
-    version: 1,
-    projects: PROJECTS.map((project) => ({
+    version: 2,
+    projects: SEED_PROJECTS.map((project) => ({
       project,
       published: true,
-      featured: FEATURED_PROJECTS.includes(project),
+      featured: SEED_FEATURED.has(project.slug),
       revision: 0,
     })),
-    leads: [],
+    leads,
   };
 }
 
 export async function readStudio(): Promise<Studio> {
   try {
-    const data = JSON.parse(await readFile(storePath(), "utf8")) as Studio;
-    if (data.version !== 1 || !Array.isArray(data.projects) || !Array.isArray(data.leads)) {
-      throw new Error("Unsupported studio data format.");
-    }
+    const data = JSON.parse(await readFile(storePath(), "utf8")) as Studio | { version: 1; leads: Lead[] };
+    if (!Array.isArray(data.leads)) throw new Error("Unsupported studio data format.");
+    // Version 1 used local and ImageKit images. Its projects are replaced by the
+    // Cloudinary portfolio; enquiries are kept.
+    if (data.version === 1) return initialStudio(data.leads);
+    if (data.version !== 2 || !Array.isArray(data.projects)) throw new Error("Unsupported studio data format.");
     return data;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return initialStudio();
