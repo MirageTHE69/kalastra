@@ -106,3 +106,47 @@ export function signUpload(folder: string) {
   };
 }
 
+
+/* ---- Private raw files (the studio's project and lead data on hosts without a disk) ---- */
+
+function signed(params: Record<string, string>) {
+  const auth = credentials();
+  if (!auth) throw new CloudinaryError("Cloudinary is not configured on the server.");
+  const payload = Object.keys(params).sort().map((key) => `${key}=${params[key]}`).join("&");
+  return { ...params, api_key: auth.key, signature: createHash("sha1").update(payload + auth.secret).digest("hex") };
+}
+
+const now = () => String(Math.floor(Date.now() / 1000));
+
+/** Reads a private raw file, or returns null when it does not exist yet. */
+export async function readPrivateFile(publicId: string): Promise<string | null> {
+  const query = new URLSearchParams(signed({ public_id: publicId, timestamp: now(), type: "private" }));
+  const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/raw/download?${query}`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    console.error("Cloudinary private read failed", response.status);
+    throw new CloudinaryError("Saved studio data could not be loaded from Cloudinary.");
+  }
+  return response.text();
+}
+
+/** Replaces a private raw file. It cannot be opened without a signed request. */
+export async function writePrivateFile(publicId: string, contents: string) {
+  const body = new FormData();
+  const fields = signed({ invalidate: "true", overwrite: "true", public_id: publicId, timestamp: now(), type: "private" });
+  for (const [key, value] of Object.entries(fields)) body.append(key, value);
+  body.append("file", new Blob([contents], { type: "application/json" }), publicId);
+  const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/raw/upload`, {
+    method: "POST",
+    body,
+    cache: "no-store",
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!response.ok) {
+    console.error("Cloudinary private write failed", response.status);
+    throw new CloudinaryError("The change could not be saved to Cloudinary.");
+  }
+}
