@@ -87,3 +87,4 @@ export const STEPS = [
 /** Contact — all enquiry buttons open a WhatsApp chat with this number. */
 export const PHONE = "+91 90810 79640";
 export const WHATSAPP_URL = "https://wa.me/919081079640";
+export const INSTAGRAM_URL = "https://www.instagram.com/kalastra.studio";

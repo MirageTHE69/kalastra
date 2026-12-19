@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { NAV, PHONE, WHATSAPP_URL } from "@/lib/content";
+import { INSTAGRAM_URL, NAV, PHONE, WHATSAPP_URL } from "@/lib/content";
 import { useFrame, useIsMobile } from "@/lib/motion";
 
 export default function Header() {
@@ -65,7 +65,7 @@ export default function Header() {
         ))}
         <div className="menu-foot">
           <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" tabIndex={open ? 0 : -1}>WHATSAPP · {PHONE}</a>
-          <span>INSTAGRAM · BEHANCE · LINKEDIN</span>
+          <span><a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" tabIndex={open ? 0 : -1}>INSTAGRAM</a> · BEHANCE · LINKEDIN</span>
         </div>
       </div>
     </>

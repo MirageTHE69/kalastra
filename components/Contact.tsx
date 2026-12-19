@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import EnquiryForm from "@/components/EnquiryForm";
-import { PHONE, WHATSAPP_URL } from "@/lib/content";
+import { INSTAGRAM_URL, PHONE, WHATSAPP_URL } from "@/lib/content";
 import { delay, useFrame } from "@/lib/motion";
 
 export default function Contact() {
@@ -82,7 +82,7 @@ export default function Contact() {
           </div>
           <div className="footer-col">
             <span className="footer-label">FOLLOW</span>
-            <a href="#">Instagram</a>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram</a>
             <a href="#">Behance</a>
             <a href="#">LinkedIn</a>
           </div>
